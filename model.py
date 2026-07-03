@@ -1,9 +1,15 @@
-from sqlalchemy import Column, Integer, String
-from database import Base
+from sqlalchemy.orm import declarative_base
+from sqlalchemy import Column,Integer,String,Float
+from database import engine
 
-class Student(Base):
-    __tablename__ = "students"
+Base=declarative_base()
 
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, index=True)
-    age = Column(Integer)
+class Product(Base):
+    __tablename__="products"
+
+    id=Column(Integer,primary_key=True,index=True)
+    name=Column(String)
+    price=Column(Float)
+    quantity=Column(Integer)
+
+Base.metadata.create_all(bind=engine)

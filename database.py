@@ -1,17 +1,11 @@
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.orm import sessionmaker
 
-SQLALCHEMY_DATABASE_URL = "postgresql://postgres:prerana83@localhost:5432/postgres"
+DATABASE_URL = "postgresql://postgres:prerana83@localhost/productdb"
 
-engine = create_engine(SQLALCHEMY_DATABASE_URL)
+engine = create_engine(DATABASE_URL)
 
-SessionLocal = sessionmaker(
-    autocommit=False,
-    autoflush=False,
-    bind=engine
-)
-
-Base = declarative_base()
+SessionLocal = sessionmaker(bind=engine)
 
 def get_db():
     db = SessionLocal()

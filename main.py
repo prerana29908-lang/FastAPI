@@ -1,52 +1,22 @@
-from fastapi import FastAPI, Depends
-from sqlalchemy import text
+from fastapi import FastAPI,Depends,HTTPException
 from sqlalchemy.orm import Session
-from database import engine, get_db
-import model
-import schemas
-from model import Student
 
-app = FastAPI()
+from database import get_db
+from model import Product
+from schemas import Product as ProductSchema
+from schemas import ProductUpdate,ProductPatch
 
-model.Base.metadata.create_all(bind=engine)
-
-@app.get("/")
-def read_root():
-    return {"message": "Hello World"}
-
-@app.get("/health")
-def health_check():
-    try:
-        with engine.connect() as connection:
-            connection.execute(text("SELECT 1"))
-        return {
-            "status": "ok",
-            "database": "connected ✅"
-        }
-    except Exception as e:
-        return {
-            "status": "error",
-            "database": str(e)
-        }
-
-# 👇 Paste this after the health_check() function
-
-@app.post("/students")
-def create_student(student: schemas.StudentCreate, db: Session = Depends(get_db)):
-    new_student = Student(
-        name=student.name,
-        age=student.age
+app=FastAPI()
+@app.post("/products")
+def create_product(product: ProductSchema, db: Session = Depends(get_db)):
+    new_product = Product(
+        name=product.name,
+        price=product.price,
+        quantity=product.quantity
     )
 
-    db.add(new_student)
+    db.add(new_product)
     db.commit()
-    db.refresh(new_student)
+    db.refresh(new_product)
 
-    return {
-        "message": "Student added successfully",
-        "student": {
-            "id": new_student.id,
-            "name": new_student.name,
-            "age": new_student.age
-        }
-    }
+    return new_product
